@@ -1,6 +1,5 @@
 import requests
 import logging
-from pprint import pprint
 
 logging.basicConfig(level=logging.INFO,
                    format="%(asctime)s - %(levelname)s - %(message)s",
@@ -41,7 +40,11 @@ def get_posts():
 
     except requests.exceptions.HTTPError as e:
         logging.error("HTTP error occured: %s", e)
+        
+    except requests.exceptions.RequestException as e:
+        logging.error("Request failed: %s", e)
 
+    logging.warning("Using fallback mock documents.")
     fallback_posts = [
         {
             "doc_id": 999,
