@@ -1,0 +1,38 @@
+[
+    {
+        "ticket_id": "T-101",
+        "category": "IT",
+        "query": "reset vpn password urgent",
+        "status": "open"
+    },
+    {
+        "ticket_id": "T-102",
+        "category": "HR",
+        "query": "compani polici remot work wfh day",
+        "status": "closed"
+    },
+    {
+        "ticket_id": "T-103",
+        "category": "IT",
+        "query": "laptop screen flicker latest window updat",
+        "status": "open"
+    },
+    {
+        "ticket_id": "T-105",
+        "category": "Finance",
+        "query": "submit travel meal expens reimburs receipt",
+        "status": "closed"
+    },
+    {
+        "ticket_id": "T-107",
+        "category": "HR",
+        "query": "paid sick leav day intern fulltim employe",
+        "status": "open"
+    },
+    {
+        "ticket_id": "T-108",
+        "category": "IT",
+        "query": "connect offic wifi network vpn ubuntu linux",
+        "status": "open"
+    }
+]
