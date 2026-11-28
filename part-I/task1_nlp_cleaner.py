@@ -3,7 +3,6 @@ import json
 import re
 import Stemmer
 import copy
-from collections import Counter 
 
 from _stopwords import ENGLISH_STOP_WORDS
 
@@ -12,8 +11,6 @@ INPUT_PATH = "data/support_tickets.json"
 OUTPUT_PATH = "data/cleaned_tickets.json"
 
 
-with open(INPUT_PATH, "r", encoding="utf-8") as f:
-    raw_data = json.load(f)
 
 def clean_tickets(tickets: list[dict]) -> list[dict]:
 
@@ -23,6 +20,12 @@ def clean_tickets(tickets: list[dict]) -> list[dict]:
     seen = set()
 
     for ticket in raw_tickets:
+        # Remove duplicates
+        ticket_id = ticket["ticket_id"]
+        if ticket_id in seen:
+            continue
+        seen.add(ticket_id)
+        
         # Remove invalid queries
         if ticket["query"] is None or not ticket["query"].strip():
             continue
@@ -32,47 +35,31 @@ def clean_tickets(tickets: list[dict]) -> list[dict]:
         if not ticket["query"]:
             continue
 
-        # Remove duplicates
-        ticket_id = ticket["ticket_id"]
-        if ticket_id in seen:
-            continue
 
-        seen.add(ticket_id)
         cleaned_tickets.append(ticket)
 
     return cleaned_tickets
 
 
-def preprocess_tickets(tickets: list[dict], save: bool = False) -> list[dict]:
-
-    processed_tickets = copy.deepcopy(tickets)
+def preprocess_text(text: str) -> list[str]:
     stemmer = Stemmer.Stemmer("english")
 
-    for ticket in processed_tickets:
+    #lowercase
+    text = text.lower()
 
-        # Convert text to lowercase
-        query = ticket["query"].lower()
+    # Remove punctuation and special characters
+    text = "".join(char for char in text if char.isalnum() or char.isspace() )
 
-        # Remove special characters and punctuation
-        alphanumeric_text = "".join(char for char in query if char.isalnum() or char == " ")
+    # Tokenize text
+    tokens = text.split()
 
-        # Tokenize text
-        tokens = alphanumeric_text.split()
+    # Remove stopwords
+    filtered_tokens = [word for word in tokens if word not in ENGLISH_STOP_WORDS]
 
-        # Remove stopwords
-        filtered_tokens = [word for word in tokens if word not in ENGLISH_STOP_WORDS]
+    # Apply stemming 
+    stemmed_tokens = stemmer.stemWords(filtered_tokens)
 
-        # Apply stemming
-        stemmed_tokens = stemmer.stemWords(filtered_tokens)
-
-        # Store processed text
-        if save:
-            ticket["query"] = " ".join(stemmed_tokens)
-        else:
-            ticket["query"] = stemmed_tokens
-
-    return processed_tickets
-
+    return stemmed_tokens
 
 def analyze_tickets(cleaned_tickets: list[dict]):
     
@@ -96,14 +83,36 @@ def analyze_tickets(cleaned_tickets: list[dict]):
 
 def save(cleaned_tickets: list[dict]):
     os.makedirs("data", exist_ok=True)
+    
+    records_to_save = copy.deepcopy(cleaned_tickets)
+
+    for ticket in records_to_save:
+        ticket["query"] = " ".join(ticket["query"])
         
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(cleaned_tickets, f, indent=4)
+        json.dump(records_to_save, f, indent=4)
+        
+    print(f"Cleaned tickets saved to {OUTPUT_PATH}")
     
 
-analyze_tickets(preprocess_tickets(clean_tickets(raw_data)))
-clean_data = preprocess_tickets(clean_tickets(raw_data), save=True)
-save(clean_data)
+# main program flow 
+with open(INPUT_PATH, "r", encoding="utf-8") as f:
+    raw_data = json.load(f)
+
+# clean tickets
+cleaned_tickets = clean_tickets(raw_data)
+
+# preprocess queries
+for ticket in cleaned_tickets:
+    ticket["query"] = preprocess_text(ticket["query"])
+
+# Analyze processed tickets
+analyze_tickets(cleaned_tickets)
+
+# Save processed tickets
+save(cleaned_tickets)
+
+
 
 
 
